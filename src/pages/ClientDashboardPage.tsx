@@ -1,8 +1,12 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Avatar } from '@/components/ui';
+import { Link, useNavigate } from 'react-router-dom';
+import { useSessionStore } from '@/store/useSessionStore';
 import { VooxlineLogo } from '@/components/common/VooxlineLogo';
 
 export const ClientDashboardPage: React.FC = () => {
+  const navigate = useNavigate();
+  const logout = useSessionStore((s) => s.logout);
   // Estado para la pestaña de navegación lateral activa
   const [activeNav, setActiveNav] = useState<string>('resumen-operativo');
 
@@ -95,13 +99,17 @@ export const ClientDashboardPage: React.FC = () => {
             <span className="material-symbols-outlined text-inherit">support_agent</span>
             <span className="font-body-sm text-body-sm font-medium">Centro de Soporte B2B</span>
           </a>
-          <Link
-            to="/"
+          <button
+            type="button"
+            onClick={() => {
+              logout();
+              navigate('/inicio');
+            }}
             className="flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-error hover:bg-surface-container-high transition-all"
           >
             <span className="material-symbols-outlined text-inherit">logout</span>
             <span className="font-body-sm text-body-sm font-medium">Cerrar Sesión</span>
-          </Link>
+          </button>
         </div>
       </aside>
 
@@ -158,11 +166,7 @@ export const ClientDashboardPage: React.FC = () => {
                     Monitoreo Activo
                   </span>
                 </div>
-                <img
-                  alt="Profile"
-                  className="w-8 h-8 rounded-full object-cover ring-1 ring-secondary/40 shadow-sm"
-                  src="https://lh3.googleusercontent.com/aida/AEtjO1Vpdj4zBkcIbakoVSu1MlExRa4vGNX5HuQhjcpHmy_J2h6Js8npikvNJO92N66SMLoWJUzGUw12Ado7Wy8Knfj0EeisL1kWFOcunMIjv2N5rwu-kBDTXt3Dpt7_K31ApEFYoOsT_qGnFvTcNzf8rNM8mRjdD6kEDy8fx7MK_TcajzlJmqeLuaU_pq4MGx8o2apQxRxtg-keRwzNq7x6HT_9NrSi-suSPKxgGObcSxVjovmgle1gskIAfg47hERneZ3sqapYjQU"
-                />
+                <Avatar name="Cliente B2B" />
               </div>
             </div>
           </div>

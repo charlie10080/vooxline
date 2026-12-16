@@ -202,6 +202,17 @@ export const useDirectoryStore = create<DirectoryState>()(
 
       resetDirectoryDemo: () => set(seed()),
     }),
-    { name: 'vooxline-directory', version: 1 },
+    {
+      name: 'vooxline-directory',
+      version: 3,
+      // v2: agrega los perfiles semilla nuevos (cliente). v3: el admin de la demo es Valeria (un usuario completo), no 'u-admin'
+      migrate: (persisted, version) => {
+        const s = persisted as DirectoryState
+        let profiles = s.profiles.filter((p) => p.agentId !== 'u-admin')
+        if (version < 3) profiles = profiles.map((p) => (p.agentId === 'a-valeria' ? { ...p, role: 'admin' as const } : p))
+        const missing = mockProfiles.filter((m) => !profiles.some((p) => p.agentId === m.agentId))
+        return { ...s, profiles: [...profiles, ...missing] }
+      },
+    },
   ),
 )

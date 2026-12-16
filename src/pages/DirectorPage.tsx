@@ -11,8 +11,6 @@ import { getTenure, formatTenure } from '@/lib/tenure';
 import {
   BookOpen,
   Search,
-  LayoutGrid,
-  List,
   Building2,
   Shield,
   Phone,
@@ -20,7 +18,6 @@ import {
   Calendar,
   Clock,
   ExternalLink,
-  X,
   Coffee,
   Layers,
   UserX,
@@ -28,6 +25,7 @@ import {
   Filter,
   Sparkles,
 } from 'lucide-react';
+import { PageHeader, Card, Button, Badge, Avatar, EmptyState, Modal, Tabs } from '@/components/ui';
 
 export const DirectorPage: React.FC = () => {
   const navigate = useNavigate();
@@ -176,31 +174,31 @@ export const DirectorPage: React.FC = () => {
     switch (status) {
       case 'on_call':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-[#66FCF1]/15 text-[#66FCF1] border border-[#66FCF1]/30">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#66FCF1] animate-pulse" />
+          <Badge tone="accent">
+            <span className="w-1.5 h-1.5 rounded-full bg-vx-accent animate-pulse" />
             En llamada
-          </span>
+          </Badge>
         );
       case 'available':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono font-medium bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
+          <Badge tone="success">
+            <span className="w-1.5 h-1.5 rounded-full bg-vx-success" />
             Disponible
-          </span>
+          </Badge>
         );
       case 'break':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono font-medium bg-[#F59E0B]/15 text-[#F59E0B] border border-[#F59E0B]/30">
+          <Badge tone="warning">
             <Coffee className="w-3 h-3" />
             En pausa
-          </span>
+          </Badge>
         );
       case 'offline':
         return (
-          <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-mono font-medium bg-[#1F2833] text-[#C5C6C7]/60 border border-[#242E3B]">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#C5C6C7]/40" />
+          <Badge tone="neutral">
+            <span className="w-1.5 h-1.5 rounded-full bg-vx-text-2/40" />
             Desconectado
-          </span>
+          </Badge>
         );
     }
   };
@@ -208,23 +206,13 @@ export const DirectorPage: React.FC = () => {
   const renderRoleBadge = (role: UserRole) => {
     switch (role) {
       case 'admin':
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full font-mono text-[10px] font-bold bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30">
-            ADMIN
-          </span>
-        );
+        return <Badge tone="danger">ADMIN</Badge>;
       case 'supervisor':
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full font-mono text-[10px] font-bold bg-[#F59E0B]/15 text-[#F59E0B] border border-[#F59E0B]/30">
-            SUPERVISOR
-          </span>
-        );
+        return <Badge tone="warning">SUPERVISOR</Badge>;
       case 'agent':
-        return (
-          <span className="inline-flex items-center px-2 py-0.5 rounded-full font-mono text-[10px] font-medium bg-[#66FCF1]/10 text-[#66FCF1] border border-[#66FCF1]/20">
-            AGENTE
-          </span>
-        );
+        return <Badge tone="accent">AGENTE</Badge>;
+      case 'client':
+        return <Badge tone="neutral">CLIENTE</Badge>;
     }
   };
 
@@ -246,32 +234,35 @@ export const DirectorPage: React.FC = () => {
     return (
       <div
         key={agent.id}
+        role="button"
+        tabIndex={0}
+        aria-label={`Ver ficha de ${agent.name}`}
         onClick={() => setSelectedAgentId(agent.id)}
-        className={`group bg-[#13151c] border rounded-2xl p-5 shadow-lg transition-all duration-200 cursor-pointer flex flex-col justify-between hover:border-[#66FCF1]/50 hover:shadow-[0_0_20px_rgba(102,252,241,0.12)] relative ${
-          !profile.active ? 'border-[#EF4444]/30 bg-[#13151c]/80' : 'border-[#242E3B]'
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setSelectedAgentId(agent.id);
+          }
+        }}
+        className={`group bg-vx-surface border rounded-2xl p-5 transition-all duration-200 cursor-pointer flex flex-col justify-between hover:border-vx-accent/50 relative ${
+          !profile.active ? 'border-vx-danger/30 bg-vx-surface/80' : 'border-vx-border'
         }`}
       >
         <div className="space-y-4">
           {/* Fila superior: Avatar, Nombre, Código y Estado */}
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-[#1F2833] border border-[#242E3B] flex items-center justify-center text-[#66FCF1] font-mono font-bold text-sm shrink-0 group-hover:border-[#66FCF1]/40 group-hover:scale-105 transition-all">
-                {agent.name.charAt(0)}
-              </div>
+              <Avatar name={agent.name} />
               <div>
-                <h3 className="text-sm font-bold text-white group-hover:text-[#66FCF1] transition-colors leading-tight">
+                <h3 className="text-sm font-bold text-vx-text group-hover:text-vx-accent transition-colors leading-tight">
                   {agent.name}
                 </h3>
-                <div className="flex items-center gap-2 mt-1">
-                  <span className="text-[11px] font-mono text-[#C5C6C7]/60">
+                <div className="flex flex-wrap items-center gap-2 mt-1">
+                  <span className="text-xs tabular-nums text-vx-text-2/60">
                     {agent.employeeCode}
                   </span>
                   {renderRoleBadge(profile.role)}
-                  {!profile.active && (
-                    <span className="inline-flex items-center px-1.5 py-0.2 rounded text-[10px] font-mono font-bold bg-[#EF4444]/20 text-[#EF4444] border border-[#EF4444]/40">
-                      Inactivo
-                    </span>
-                  )}
+                  {!profile.active && <Badge tone="danger">Inactivo</Badge>}
                 </div>
               </div>
             </div>
@@ -281,35 +272,35 @@ export const DirectorPage: React.FC = () => {
           </div>
 
           {/* Información operativa y contacto */}
-          <div className="space-y-2 pt-2 border-t border-[#242E3B]/60 text-xs">
+          <div className="space-y-2 pt-2 border-t border-vx-border/60 text-[13px]">
             {/* Campaña y Nivel */}
-            <div className="flex items-center justify-between text-white/90">
+            <div className="flex items-center justify-between text-vx-text/90">
               <div className="flex items-center gap-1.5 min-w-0">
-                <Building2 className="w-3.5 h-3.5 text-[#66FCF1] shrink-0" />
+                <Building2 className="w-3.5 h-3.5 text-vx-accent shrink-0" />
                 <span className="truncate font-medium">{campaign?.name ?? 'Sin Campaña'}</span>
               </div>
-              <span className="text-[11px] text-[#C5C6C7]/60 font-mono shrink-0 pl-2">
+              <span className="text-xs text-vx-text-2/60 tabular-nums shrink-0 pl-2">
                 {agent.level}
               </span>
             </div>
 
             {/* Correo */}
-            <div className="flex items-center gap-1.5 text-[#C5C6C7]/80">
-              <Mail className="w-3.5 h-3.5 text-[#C5C6C7]/40 shrink-0" />
-              <span className="truncate font-mono text-[11px]">
-                {profile.email || <span className="text-[#C5C6C7]/40">—</span>}
+            <div className="flex items-center gap-1.5 text-vx-text-2/80">
+              <Mail className="w-3.5 h-3.5 text-vx-text-2/40 shrink-0" />
+              <span className="truncate tabular-nums text-xs">
+                {profile.email || <span className="text-vx-text-2/40">—</span>}
               </span>
             </div>
 
             {/* Extensión SIP */}
-            <div className="flex items-center justify-between text-[#C5C6C7]/80">
+            <div className="flex items-center justify-between text-vx-text-2/80">
               <div className="flex items-center gap-1.5">
-                <Phone className="w-3.5 h-3.5 text-[#C5C6C7]/40 shrink-0" />
-                <span className="font-mono text-[11px]">
-                  Extensión: <strong className="text-white">{agent.sipExtension}</strong>
+                <Phone className="w-3.5 h-3.5 text-vx-text-2/40 shrink-0" />
+                <span className="tabular-nums text-xs">
+                  Extensión: <strong className="text-vx-text">{agent.sipExtension}</strong>
                 </span>
               </div>
-              <span className="text-[10px] text-[#C5C6C7]/50 font-mono">
+              <span className="text-xs text-vx-text-2/50 tabular-nums">
                 {agent.sipTrunk}
               </span>
             </div>
@@ -317,14 +308,14 @@ export const DirectorPage: React.FC = () => {
         </div>
 
         {/* Fila inferior: Antigüedad y acción */}
-        <div className="mt-4 pt-3 border-t border-[#242E3B]/60 flex items-center justify-between text-xs">
-          <div className="flex items-center gap-1.5 text-[#C5C6C7]/70 font-mono text-[11px]">
-            <Calendar className="w-3.5 h-3.5 text-[#66FCF1]/70" />
+        <div className="mt-4 pt-3 border-t border-vx-border/60 flex items-center justify-between text-[13px]">
+          <div className="flex items-center gap-1.5 text-vx-text-2/70 tabular-nums text-xs">
+            <Calendar className="w-3.5 h-3.5 text-vx-accent/70" />
             <span>Antigüedad:</span>
-            <strong className="text-white">{tenureStr}</strong>
+            <strong className="text-vx-text">{tenureStr}</strong>
           </div>
 
-          <span className="text-[11px] font-semibold text-[#66FCF1] flex items-center gap-0.5 opacity-80 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">
+          <span className="text-xs font-semibold text-vx-accent flex items-center gap-0.5 opacity-80 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all">
             <span>Ficha</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </span>
@@ -336,79 +327,45 @@ export const DirectorPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* 1. Encabezado */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 bg-[#13151c] border border-[#242E3B] rounded-2xl p-6 shadow-xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-80 h-full bg-gradient-to-l from-[#66FCF1]/5 to-transparent pointer-events-none" />
+      <PageHeader
+        icon={BookOpen}
+        eyebrow="COMUNICACIÓN"
+        title="Directorio de personal"
+        description="Consulta a tu equipo: datos de contacto, campaña, extensión y estado operativo en tiempo real."
+        actions={
+          <>
+            {/* Contador de personas */}
+            <div className="px-3.5 py-2 rounded-xl bg-vx-bg border border-vx-border text-[13px] tabular-nums text-vx-text-2">
+              Mostrando{' '}
+              <strong className="text-vx-accent font-bold">{filteredAgents.length}</strong> de{' '}
+              <strong className="text-vx-text">{agents.length}</strong> personas
+            </div>
 
-        <div className="space-y-1 relative z-10">
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full text-xs font-mono font-semibold bg-[#66FCF1]/10 text-[#66FCF1] border border-[#66FCF1]/30">
-              COMMUNICATION & DIRECTORY
-            </span>
-            <span className="text-xs text-[#C5C6C7]/50 font-mono">
-              Libreta de Personal en Vivo
-            </span>
-          </div>
-          <h1 className="text-2xl lg:text-3xl font-bold text-white tracking-tight flex items-center gap-2.5">
-            <BookOpen className="w-7 h-7 text-[#66FCF1]" />
-            <span>Directorio de Personal</span>
-          </h1>
-          <p className="text-sm text-[#C5C6C7]/80">
-            Libreta de contactos corporativa: consulta personas, canales de contacto, campañas y estado operativo en tiempo real.
-          </p>
-        </div>
-
-        {/* Alternador de Vistas & Contador */}
-        <div className="flex flex-wrap items-center gap-3 relative z-10">
-          {/* Contador de personas */}
-          <div className="px-3.5 py-2 rounded-xl bg-[#0B0C10] border border-[#242E3B] text-xs font-mono text-[#C5C6C7]">
-            Mostrando{' '}
-            <strong className="text-[#66FCF1] font-bold">{filteredAgents.length}</strong> de{' '}
-            <strong className="text-white">{agents.length}</strong> personas
-          </div>
-
-          {/* Toggle Tarjetas / Tabla */}
-          <div className="inline-flex rounded-xl p-1 bg-[#0B0C10] border border-[#242E3B]">
-            <button
-              type="button"
-              onClick={() => setViewMode('cards')}
-              title="Vista de Tarjetas"
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                viewMode === 'cards'
-                  ? 'bg-[#66FCF1] text-[#0B0C10] shadow-[0_0_12px_rgba(102,252,241,0.3)]'
-                  : 'text-[#C5C6C7] hover:text-white'
-              }`}
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span>Tarjetas</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('table')}
-              title="Vista de Tabla"
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                viewMode === 'table'
-                  ? 'bg-[#66FCF1] text-[#0B0C10] shadow-[0_0_12px_rgba(102,252,241,0.3)]'
-                  : 'text-[#C5C6C7] hover:text-white'
-              }`}
-            >
-              <List className="w-3.5 h-3.5" />
-              <span>Tabla</span>
-            </button>
-          </div>
-        </div>
-      </div>
+            {/* Toggle Tarjetas / Tabla */}
+            <Tabs
+              value={viewMode}
+              onChange={setViewMode}
+              options={[
+                { value: 'cards', label: 'Tarjetas' },
+                { value: 'table', label: 'Tabla' },
+              ]}
+            />
+          </>
+        }
+      />
 
       {/* 2. Barra de Filtros y Búsqueda */}
-      <div className="bg-[#13151c] border border-[#242E3B] rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-vx-surface border border-vx-border rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         {/* Buscador */}
         <div className="relative flex-1 md:max-w-md">
-          <Search className="w-3.5 h-3.5 text-[#C5C6C7]/40 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-3.5 h-3.5 text-vx-text-2/40 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
+            aria-label="Buscar personas"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Buscar por nombre, correo, código o extensión..."
-            className="w-full bg-[#0B0C10] border border-[#242E3B] text-xs text-white rounded-xl pl-9 pr-3 py-2 placeholder:text-[#C5C6C7]/40 focus:outline-none focus:border-[#66FCF1]"
+            className="w-full bg-vx-bg border border-vx-border text-[13px] text-vx-text rounded-xl pl-9 pr-3 py-2 placeholder:text-vx-text-2/40 focus:outline-none focus:border-vx-accent"
           />
         </div>
 
@@ -418,68 +375,71 @@ export const DirectorPage: React.FC = () => {
           <div className="relative">
             <select
               value={selectedCampaignId}
+              aria-label="Filtrar por campaña"
               onChange={(e) => setSelectedCampaignId(e.target.value)}
-              className="bg-[#0B0C10] border border-[#242E3B] text-xs text-[#C5C6C7] rounded-xl px-3 py-2 pr-8 focus:outline-none focus:border-[#66FCF1] appearance-none"
+              className="bg-vx-bg border border-vx-border text-[13px] text-vx-text-2 rounded-xl px-3 py-2 pr-8 focus:outline-none focus:border-vx-accent appearance-none"
             >
-              <option value="all">Todas las Campañas</option>
+              <option value="all">Todas las campañas</option>
               {campaigns.map((c) => (
                 <option key={c.id} value={c.id}>
                   {c.name}
                 </option>
               ))}
             </select>
-            <Building2 className="w-3.5 h-3.5 text-[#C5C6C7]/40 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Building2 className="w-3.5 h-3.5 text-vx-text-2/40 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
 
           {/* Rol */}
           <div className="relative">
             <select
               value={selectedRole}
+              aria-label="Filtrar por rol"
               onChange={(e) => setSelectedRole(e.target.value)}
-              className="bg-[#0B0C10] border border-[#242E3B] text-xs text-[#C5C6C7] rounded-xl px-3 py-2 pr-8 focus:outline-none focus:border-[#66FCF1] appearance-none"
+              className="bg-vx-bg border border-vx-border text-[13px] text-vx-text-2 rounded-xl px-3 py-2 pr-8 focus:outline-none focus:border-vx-accent appearance-none"
             >
-              <option value="all">Todos los Roles</option>
+              <option value="all">Todos los roles</option>
               <option value="agent">Agente</option>
               <option value="supervisor">Supervisor</option>
               <option value="admin">Administrador</option>
             </select>
-            <Shield className="w-3.5 h-3.5 text-[#C5C6C7]/40 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Shield className="w-3.5 h-3.5 text-vx-text-2/40 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
 
           {/* Estado en vivo */}
           <div className="relative">
             <select
               value={selectedStatus}
+              aria-label="Filtrar por estado"
               onChange={(e) => setSelectedStatus(e.target.value)}
-              className="bg-[#0B0C10] border border-[#242E3B] text-xs text-[#C5C6C7] rounded-xl px-3 py-2 pr-8 focus:outline-none focus:border-[#66FCF1] appearance-none"
+              className="bg-vx-bg border border-vx-border text-[13px] text-vx-text-2 rounded-xl px-3 py-2 pr-8 focus:outline-none focus:border-vx-accent appearance-none"
             >
-              <option value="all">Todos los Estados</option>
+              <option value="all">Todos los estados</option>
               <option value="on_call">En llamada</option>
               <option value="available">Disponible</option>
               <option value="break">En pausa</option>
               <option value="offline">Desconectado</option>
             </select>
-            <Filter className="w-3.5 h-3.5 text-[#C5C6C7]/40 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Filter className="w-3.5 h-3.5 text-vx-text-2/40 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
           </div>
 
           {/* Toggle: Mostrar Inactivos */}
-          <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0B0C10] border border-[#242E3B] text-xs text-[#C5C6C7] cursor-pointer hover:border-[#66FCF1]/40 transition-colors select-none">
+          <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-vx-bg border border-vx-border text-[13px] text-vx-text-2 cursor-pointer hover:border-vx-accent/40 transition-colors select-none">
             <input
               type="checkbox"
               checked={showInactive}
               onChange={(e) => setShowInactive(e.target.checked)}
-              className="w-3.5 h-3.5 rounded bg-[#13151c] border-[#242E3B] text-[#66FCF1] focus:ring-0 focus:ring-offset-0 cursor-pointer accent-[#66FCF1]"
+              className="w-3.5 h-3.5 rounded bg-vx-surface border-vx-border text-vx-accent focus:ring-0 focus:ring-offset-0 cursor-pointer accent-vx-accent"
             />
             <span>Mostrar inactivos</span>
           </label>
 
           {/* Toggle: Agrupar por Campaña */}
-          <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-[#0B0C10] border border-[#242E3B] text-xs text-[#C5C6C7] cursor-pointer hover:border-[#66FCF1]/40 transition-colors select-none">
+          <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-vx-bg border border-vx-border text-[13px] text-vx-text-2 cursor-pointer hover:border-vx-accent/40 transition-colors select-none">
             <input
               type="checkbox"
               checked={groupByCampaign}
               onChange={(e) => setGroupByCampaign(e.target.checked)}
-              className="w-3.5 h-3.5 rounded bg-[#13151c] border-[#242E3B] text-[#66FCF1] focus:ring-0 focus:ring-offset-0 cursor-pointer accent-[#66FCF1]"
+              className="w-3.5 h-3.5 rounded bg-vx-surface border-vx-border text-vx-accent focus:ring-0 focus:ring-offset-0 cursor-pointer accent-vx-accent"
             />
             <span>Agrupar por campaña</span>
           </label>
@@ -489,39 +449,31 @@ export const DirectorPage: React.FC = () => {
       {/* 3. Contenido Principal: Tarjetas o Tabla */}
       {filteredAgents.length === 0 ? (
         /* Estado vacío */
-        <div className="bg-[#13151c] border border-[#242E3B] rounded-2xl p-12 text-center space-y-4 shadow-xl">
-          <div className="w-14 h-14 rounded-2xl bg-[#1F2833] text-[#66FCF1] flex items-center justify-center mx-auto border border-[#242E3B]">
-            <UserX className="w-7 h-7 text-[#C5C6C7]/60" />
-          </div>
-          <div className="space-y-1">
-            <h3 className="text-base font-bold text-white">
-              No se encontraron personas
-            </h3>
-            <p className="text-xs text-[#C5C6C7]/60 max-w-md mx-auto">
-              Ninguna persona coincide con los filtros de búsqueda seleccionados. Prueba modificando los términos o restableciendo los filtros.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={resetFilters}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#66FCF1]/10 hover:bg-[#66FCF1]/20 text-[#66FCF1] border border-[#66FCF1]/30 text-xs font-bold transition-colors cursor-pointer"
-          >
-            <span>Restablecer Filtros</span>
-          </button>
-        </div>
+        <Card>
+          <EmptyState
+            icon={UserX}
+            title="No se encontraron personas"
+            description="Ninguna persona coincide con los filtros seleccionados. Prueba otros términos o restablece los filtros."
+            action={
+              <Button variant="primary" onClick={resetFilters}>
+                Restablecer filtros
+              </Button>
+            }
+          />
+        </Card>
       ) : groupByCampaign && groupedAgents ? (
         /* Vista Agrupada por Campaña */
         <div className="space-y-8">
           {groupedAgents.map((group) => (
             <div key={group.campaignId} className="space-y-3">
               {/* Encabezado del Grupo de Campaña */}
-              <div className="flex items-center justify-between pb-2 border-b border-[#242E3B]">
+              <div className="flex items-center justify-between pb-2 border-b border-vx-border">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-2.5 h-2.5 rounded-full bg-[#66FCF1]" />
-                  <h2 className="text-base font-bold text-white tracking-wide">
+                  <div className="w-2.5 h-2.5 rounded-full bg-vx-accent" />
+                  <h2 className="text-base font-bold text-vx-text">
                     {group.campaignName}
                   </h2>
-                  <span className="text-xs font-mono px-2 py-0.5 rounded-md bg-[#1F2833] text-[#66FCF1] border border-[#242E3B]">
+                  <span className="text-[13px] tabular-nums px-2 py-0.5 rounded-md bg-vx-raised text-vx-accent border border-vx-border">
                     {group.agents.length} {group.agents.length === 1 ? 'persona' : 'personas'}
                   </span>
                 </div>
@@ -533,11 +485,11 @@ export const DirectorPage: React.FC = () => {
                   {group.agents.map(renderPersonCard)}
                 </div>
               ) : (
-                <div className="bg-[#13151c] border border-[#242E3B] rounded-2xl shadow-xl overflow-hidden">
+                <div className="bg-vx-surface border border-vx-border rounded-2xl overflow-hidden">
                   <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse text-xs">
+                    <table className="w-full text-left border-collapse text-[13px]">
                       <thead>
-                        <tr className="border-b border-[#242E3B] bg-[#0B0C10]/60 text-[11px] font-mono text-[#C5C6C7]/60 uppercase tracking-wider">
+                        <tr className="border-b border-vx-border bg-vx-bg/60 text-xs tabular-nums text-vx-text-2/60">
                           <th className="py-3 px-4">Persona</th>
                           <th className="py-3 px-4">Código</th>
                           <th className="py-3 px-4">Rol & Nivel</th>
@@ -548,7 +500,7 @@ export const DirectorPage: React.FC = () => {
                           <th className="py-3 px-4 text-right">Ficha</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-[#242E3B]/60">
+                      <tbody className="divide-y divide-vx-border/60">
                         {group.agents.map((agent) => {
                           const profile = getProfile(profiles, agent.id);
                           const tenure = profile.hireDate
@@ -559,19 +511,17 @@ export const DirectorPage: React.FC = () => {
                             <tr
                               key={agent.id}
                               onClick={() => setSelectedAgentId(agent.id)}
-                              className="hover:bg-[#1A202C]/50 transition-colors cursor-pointer group"
+                              className="hover:bg-vx-raised/50 transition-colors cursor-pointer group"
                             >
                               <td className="py-3 px-4">
                                 <div className="flex items-center gap-3">
-                                  <div className="w-8 h-8 rounded-lg bg-[#1F2833] border border-[#242E3B] flex items-center justify-center text-[#66FCF1] font-mono font-bold text-xs shrink-0 group-hover:border-[#66FCF1]/40">
-                                    {agent.name.charAt(0)}
-                                  </div>
+                                  <Avatar name={agent.name} size="sm" />
                                   <div>
-                                    <span className="font-semibold text-white group-hover:text-[#66FCF1] transition-colors block">
+                                    <span className="font-semibold text-vx-text group-hover:text-vx-accent transition-colors block whitespace-nowrap">
                                       {agent.name}
                                     </span>
                                     {!profile.active && (
-                                      <span className="text-[10px] text-[#EF4444] font-mono">
+                                      <span className="text-xs text-vx-danger tabular-nums">
                                         (Inactivo)
                                       </span>
                                     )}
@@ -579,40 +529,44 @@ export const DirectorPage: React.FC = () => {
                                 </div>
                               </td>
 
-                              <td className="py-3 px-4 font-mono text-[#C5C6C7]">
+                              <td className="py-3 px-4 tabular-nums text-vx-text-2">
                                 {agent.employeeCode}
                               </td>
 
                               <td className="py-3 px-4">
                                 <div className="flex items-center gap-2">
                                   {renderRoleBadge(profile.role)}
-                                  <span className="text-[#C5C6C7] font-mono text-[11px]">
+                                  <span className="text-vx-text-2 tabular-nums text-xs">
                                     {agent.level}
                                   </span>
                                 </div>
                               </td>
 
-                              <td className="py-3 px-4 text-[#C5C6C7] font-mono text-[11px]">
-                                {profile.email || <span className="text-[#C5C6C7]/40">—</span>}
+                              <td className="py-3 px-4 text-vx-text-2 tabular-nums text-xs">
+                                {profile.email || <span className="text-vx-text-2/40">—</span>}
                               </td>
 
-                              <td className="py-3 px-4 font-mono">
-                                <span className="text-white font-medium">
+                              <td className="py-3 px-4 tabular-nums">
+                                <span className="text-vx-text font-medium">
                                   {agent.sipExtension}
                                 </span>
                               </td>
 
                               <td className="py-3 px-4">{renderStatusBadge(agent.status)}</td>
 
-                              <td className="py-3 px-4 font-mono text-white/90">
+                              <td className="py-3 px-4 tabular-nums text-vx-text/90">
                                 {formatTenure(tenure)}
                               </td>
 
                               <td className="py-3 px-4 text-right">
-                                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#66FCF1] group-hover:underline">
+                                <button
+                                  type="button"
+                                  aria-label={`Ver ficha de ${agent.name}`}
+                                  className="inline-flex items-center gap-1 text-xs font-semibold text-vx-accent group-hover:underline"
+                                >
                                   <span>Ver</span>
                                   <ChevronRight className="w-3.5 h-3.5" />
-                                </span>
+                                </button>
                               </td>
                             </tr>
                           );
@@ -632,11 +586,11 @@ export const DirectorPage: React.FC = () => {
         </div>
       ) : (
         /* Vista de Tabla estándar */
-        <div className="bg-[#13151c] border border-[#242E3B] rounded-2xl shadow-xl overflow-hidden">
+        <div className="bg-vx-surface border border-vx-border rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse text-xs">
+            <table className="w-full text-left border-collapse text-[13px]">
               <thead>
-                <tr className="border-b border-[#242E3B] bg-[#0B0C10]/60 text-[11px] font-mono text-[#C5C6C7]/60 uppercase tracking-wider">
+                <tr className="border-b border-vx-border bg-vx-bg/60 text-xs tabular-nums text-vx-text-2/60">
                   <th className="py-3 px-4">Persona</th>
                   <th className="py-3 px-4">Código</th>
                   <th className="py-3 px-4">Campaña</th>
@@ -648,7 +602,7 @@ export const DirectorPage: React.FC = () => {
                   <th className="py-3 px-4 text-right">Ficha</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#242E3B]/60">
+              <tbody className="divide-y divide-vx-border/60">
                 {filteredAgents.map((agent) => {
                   const profile = getProfile(profiles, agent.id);
                   const campaign = campaignMap.get(agent.campaignId);
@@ -658,19 +612,17 @@ export const DirectorPage: React.FC = () => {
                     <tr
                       key={agent.id}
                       onClick={() => setSelectedAgentId(agent.id)}
-                      className="hover:bg-[#1A202C]/50 transition-colors cursor-pointer group"
+                      className="hover:bg-vx-raised/50 transition-colors cursor-pointer group"
                     >
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-3">
-                          <div className="w-8 h-8 rounded-lg bg-[#1F2833] border border-[#242E3B] flex items-center justify-center text-[#66FCF1] font-mono font-bold text-xs shrink-0 group-hover:border-[#66FCF1]/40">
-                            {agent.name.charAt(0)}
-                          </div>
+                          <Avatar name={agent.name} size="sm" />
                           <div>
-                            <span className="font-semibold text-white group-hover:text-[#66FCF1] transition-colors block">
+                            <span className="font-semibold text-vx-text group-hover:text-vx-accent transition-colors block whitespace-nowrap">
                               {agent.name}
                             </span>
                             {!profile.active && (
-                              <span className="text-[10px] text-[#EF4444] font-mono">
+                              <span className="text-xs text-vx-danger tabular-nums">
                                 (Inactivo)
                               </span>
                             )}
@@ -678,42 +630,46 @@ export const DirectorPage: React.FC = () => {
                         </div>
                       </td>
 
-                      <td className="py-3 px-4 font-mono text-[#C5C6C7]">
+                      <td className="py-3 px-4 tabular-nums text-vx-text-2">
                         {agent.employeeCode}
                       </td>
 
-                      <td className="py-3 px-4 text-white/90">
+                      <td className="py-3 px-4 text-vx-text/90">
                         {campaign?.name ?? 'Sin Campaña'}
                       </td>
 
                       <td className="py-3 px-4">
                         <div className="flex items-center gap-2">
                           {renderRoleBadge(profile.role)}
-                          <span className="text-[#C5C6C7] font-mono text-[11px]">
+                          <span className="text-vx-text-2 tabular-nums text-xs">
                             {agent.level}
                           </span>
                         </div>
                       </td>
 
-                      <td className="py-3 px-4 text-[#C5C6C7] font-mono text-[11px]">
-                        {profile.email || <span className="text-[#C5C6C7]/40">—</span>}
+                      <td className="py-3 px-4 text-vx-text-2 tabular-nums text-xs">
+                        {profile.email || <span className="text-vx-text-2/40">—</span>}
                       </td>
 
-                      <td className="py-3 px-4 font-mono">
-                        <span className="text-white font-medium">{agent.sipExtension}</span>
+                      <td className="py-3 px-4 tabular-nums">
+                        <span className="text-vx-text font-medium">{agent.sipExtension}</span>
                       </td>
 
                       <td className="py-3 px-4">{renderStatusBadge(agent.status)}</td>
 
-                      <td className="py-3 px-4 font-mono text-white/90">
+                      <td className="py-3 px-4 tabular-nums text-vx-text/90">
                         {formatTenure(tenure)}
                       </td>
 
                       <td className="py-3 px-4 text-right">
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#66FCF1] group-hover:underline">
+                        <button
+                          type="button"
+                          aria-label={`Ver ficha de ${agent.name}`}
+                          className="inline-flex items-center gap-1 text-xs font-semibold text-vx-accent group-hover:underline"
+                        >
                           <span>Ver</span>
                           <ChevronRight className="w-3.5 h-3.5" />
-                        </span>
+                        </button>
                       </td>
                     </tr>
                   );
@@ -726,81 +682,80 @@ export const DirectorPage: React.FC = () => {
 
       {/* 4. Modal / Panel Lateral de Detalle de Persona */}
       {selectedAgent && selectedProfile && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fadeIn">
-          <div className="bg-[#13151c] border border-[#242E3B] rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-6 max-h-[90vh] overflow-y-auto">
-            {/* Cabecera del Modal */}
-            <div className="flex items-start justify-between border-b border-[#242E3B] pb-4">
-              <div className="flex items-center gap-3.5">
-                <div className="w-12 h-12 rounded-xl bg-[#1F2833] text-[#66FCF1] flex items-center justify-center border border-[#242E3B] font-mono font-bold text-lg shrink-0">
-                  {selectedAgent.name.charAt(0)}
-                </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <h3 className="text-lg font-bold text-white">{selectedAgent.name}</h3>
-                    {selectedProfile.active ? (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#10B981]" />
-                        Activo
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono bg-[#EF4444]/15 text-[#EF4444] border border-[#EF4444]/30">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#EF4444]" />
-                        Inactivo
-                      </span>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="text-xs font-mono text-[#C5C6C7]/60">
-                      {selectedAgent.employeeCode}
-                    </span>
-                    <span className="text-[#C5C6C7]/40">•</span>
-                    {renderRoleBadge(selectedProfile.role)}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <div className="shrink-0">{renderStatusBadge(selectedAgent.status)}</div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedAgentId(null)}
-                  className="p-1 rounded-lg text-[#C5C6C7] hover:text-white hover:bg-[#1F2833] transition-colors"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+        <Modal
+          open
+          onClose={() => setSelectedAgentId(null)}
+          title={selectedAgent.name}
+          description={`Ficha de ${selectedAgent.employeeCode}`}
+          footer={
+            <>
+              <Button variant="ghost" onClick={() => setSelectedAgentId(null)}>
+                Cerrar
+              </Button>
+              <Button
+                variant="primary"
+                icon={ExternalLink}
+                onClick={() => {
+                  setSelectedAgentId(null);
+                  navigate('/users');
+                }}
+              >
+                Editar en Usuarios
+              </Button>
+            </>
+          }
+        >
+          <div className="space-y-6">
+            {/* Cabecera de la ficha */}
+            <div className="flex flex-wrap items-center gap-3.5">
+              <Avatar name={selectedAgent.name} size="lg" />
+              <div className="flex flex-wrap items-center gap-2">
+                {selectedProfile.active ? (
+                  <Badge tone="success">
+                    <span className="w-1.5 h-1.5 rounded-full bg-vx-success" />
+                    Activo
+                  </Badge>
+                ) : (
+                  <Badge tone="danger">
+                    <span className="w-1.5 h-1.5 rounded-full bg-vx-danger" />
+                    Inactivo
+                  </Badge>
+                )}
+                {renderRoleBadge(selectedProfile.role)}
+                {renderStatusBadge(selectedAgent.status)}
               </div>
             </div>
 
             {/* Sección: Datos de Contacto y Operación */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-[13px]">
               {/* Bloque Contacto */}
-              <div className="bg-[#0B0C10] border border-[#242E3B] rounded-xl p-4 space-y-3">
-                <div className="flex items-center gap-1.5 text-[#66FCF1] font-mono font-semibold uppercase text-[11px] tracking-wider">
+              <div className="bg-vx-bg border border-vx-border rounded-xl p-4 space-y-3">
+                <div className="flex items-center gap-1.5 text-vx-accent tabular-nums font-semibold text-xs">
                   <Phone className="w-3.5 h-3.5" />
                   <span>Datos de Contacto</span>
                 </div>
                 <div className="space-y-2">
                   <div>
-                    <span className="text-[10px] text-[#C5C6C7]/50 uppercase font-mono block">
+                    <span className="text-xs text-vx-text-2/50 tabular-nums block">
                       Correo Corporativo
                     </span>
-                    <span className="text-white font-mono break-all">
+                    <span className="text-vx-text tabular-nums break-all">
                       {selectedProfile.email || '—'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-[#C5C6C7]/50 uppercase font-mono block">
+                    <span className="text-xs text-vx-text-2/50 tabular-nums block">
                       Extensión SIP
                     </span>
-                    <span className="text-white font-mono font-bold">
+                    <span className="text-vx-text tabular-nums font-bold">
                       {selectedAgent.sipExtension}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-[#C5C6C7]/50 uppercase font-mono block">
+                    <span className="text-xs text-vx-text-2/50 tabular-nums block">
                       Troncal / Latencia
                     </span>
-                    <span className="text-[#C5C6C7] font-mono">
+                    <span className="text-vx-text-2 tabular-nums">
                       {selectedAgent.sipTrunk} • {selectedAgent.latencyMs} ms
                     </span>
                   </div>
@@ -808,34 +763,38 @@ export const DirectorPage: React.FC = () => {
               </div>
 
               {/* Bloque Posición */}
-              <div className="bg-[#0B0C10] border border-[#242E3B] rounded-xl p-4 space-y-3">
-                <div className="flex items-center gap-1.5 text-[#66FCF1] font-mono font-semibold uppercase text-[11px] tracking-wider">
+              <div className="bg-vx-bg border border-vx-border rounded-xl p-4 space-y-3">
+                <div className="flex items-center gap-1.5 text-vx-accent tabular-nums font-semibold text-xs">
                   <Building2 className="w-3.5 h-3.5" />
                   <span>Posición Operativa</span>
                 </div>
                 <div className="space-y-2">
                   <div>
-                    <span className="text-[10px] text-[#C5C6C7]/50 uppercase font-mono block">
+                    <span className="text-xs text-vx-text-2/50 tabular-nums block">
                       Campaña
                     </span>
-                    <span className="text-white font-medium">
+                    <span className="text-vx-text font-medium">
                       {campaignMap.get(selectedAgent.campaignId)?.name ?? 'Sin Campaña'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-[#C5C6C7]/50 uppercase font-mono block">
+                    <span className="text-xs text-vx-text-2/50 tabular-nums block">
                       Nivel / Especialidad
                     </span>
-                    <span className="text-[#C5C6C7] font-mono">
+                    <span className="text-vx-text-2 tabular-nums">
                       {selectedAgent.level}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10px] text-[#C5C6C7]/50 uppercase font-mono block">
-                      Rol Asignado
+                    <span className="text-xs text-vx-text-2/50 tabular-nums block">
+                      Rol asignado
                     </span>
-                    <span className="text-white capitalize">
-                      {selectedProfile.role}
+                    <span className="text-vx-text">
+                      {selectedProfile.role === 'admin'
+                        ? 'Administrador'
+                        : selectedProfile.role === 'supervisor'
+                          ? 'Supervisor'
+                          : 'Agente'}
                     </span>
                   </div>
                 </div>
@@ -843,25 +802,25 @@ export const DirectorPage: React.FC = () => {
             </div>
 
             {/* Sección: Antigüedad y Trayectoria */}
-            <div className="bg-[#0B0C10] border border-[#242E3B] rounded-xl p-4 space-y-3 text-xs">
-              <div className="flex items-center gap-1.5 text-[#66FCF1] font-mono font-semibold uppercase text-[11px] tracking-wider">
+            <div className="bg-vx-bg border border-vx-border rounded-xl p-4 space-y-3 text-[13px]">
+              <div className="flex items-center gap-1.5 text-vx-accent tabular-nums font-semibold text-xs">
                 <Calendar className="w-3.5 h-3.5" />
-                <span>Antigüedad y Trayectoria</span>
+                <span>Antigüedad y trayectoria</span>
               </div>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <span className="text-[10px] text-[#C5C6C7]/50 uppercase font-mono block">
+                  <span className="text-xs text-vx-text-2/50 tabular-nums block">
                     Fecha de Ingreso
                   </span>
-                  <span className="text-white font-mono">
+                  <span className="text-vx-text tabular-nums">
                     {selectedProfile.hireDate || '—'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10px] text-[#C5C6C7]/50 uppercase font-mono block">
+                  <span className="text-xs text-vx-text-2/50 tabular-nums block">
                     Tiempo en la Empresa
                   </span>
-                  <span className="text-[#66FCF1] font-mono font-bold">
+                  <span className="text-vx-accent tabular-nums font-bold">
                     {selectedTenureFormatted}
                   </span>
                 </div>
@@ -869,47 +828,45 @@ export const DirectorPage: React.FC = () => {
             </div>
 
             {/* Sección: Turno de HOY */}
-            <div className="bg-[#0B0C10] border border-[#242E3B] rounded-xl p-4 space-y-3 text-xs">
+            <div className="bg-vx-bg border border-vx-border rounded-xl p-4 space-y-3 text-[13px]">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-1.5 text-[#66FCF1] font-mono font-semibold uppercase text-[11px] tracking-wider">
+                <div className="flex items-center gap-1.5 text-vx-accent tabular-nums font-semibold text-xs">
                   <Clock className="w-3.5 h-3.5" />
-                  <span>Turno de Hoy ({today})</span>
+                  <span>Turno de hoy ({today})</span>
                 </div>
                 {selectedTodayShift && (
-                  <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#10B981]/15 text-[#10B981] border border-[#10B981]/30">
-                    Programado
-                  </span>
+                  <Badge tone="success">Programado</Badge>
                 )}
               </div>
 
               {selectedTodayShift ? (
                 <div className="space-y-1 pt-1">
                   <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold font-mono text-white">
+                    <span className="text-sm font-bold tabular-nums text-vx-text">
                       {selectedTodayShift.startTime} — {selectedTodayShift.endTime}
                     </span>
-                    <span className="text-[#C5C6C7]/50 font-mono text-[11px]">
+                    <span className="text-vx-text-2/50 tabular-nums text-xs">
                       (Descanso: {selectedTodayShift.breakMinutes} min)
                     </span>
                   </div>
                   {selectedTodayShift.note && (
-                    <p className="text-[11px] text-[#C5C6C7]/70 italic">
+                    <p className="text-xs text-vx-text-2/70 italic">
                       Nota: {selectedTodayShift.note}
                     </p>
                   )}
                 </div>
               ) : (
-                <div className="py-2 text-[#C5C6C7]/50 font-mono text-xs">
+                <div className="py-2 text-vx-text-2/50 tabular-nums text-[13px]">
                   Sin turno programado hoy
                 </div>
               )}
             </div>
 
             {/* Sección: Grupos a los que pertenece */}
-            <div className="bg-[#0B0C10] border border-[#242E3B] rounded-xl p-4 space-y-3 text-xs">
-              <div className="flex items-center gap-1.5 text-[#66FCF1] font-mono font-semibold uppercase text-[11px] tracking-wider">
+            <div className="bg-vx-bg border border-vx-border rounded-xl p-4 space-y-3 text-[13px]">
+              <div className="flex items-center gap-1.5 text-vx-accent tabular-nums font-semibold text-xs">
                 <Layers className="w-3.5 h-3.5" />
-                <span>Grupos Asignados ({selectedAgentGroups.length})</span>
+                <span>Grupos asignados ({selectedAgentGroups.length})</span>
               </div>
 
               {selectedAgentGroups.length > 0 ? (
@@ -917,48 +874,24 @@ export const DirectorPage: React.FC = () => {
                   {selectedAgentGroups.map((group) => (
                     <div
                       key={group.id}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#1F2833] text-white border border-[#242E3B] text-xs font-mono"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-vx-raised text-vx-text border border-vx-border text-[13px] tabular-nums"
                     >
-                      <Sparkles className="w-3 h-3 text-[#66FCF1]" />
+                      <Sparkles className="w-3 h-3 text-vx-accent" />
                       <span>{group.name}</span>
-                      <span className="text-[10px] text-[#C5C6C7]/50 font-sans uppercase">
-                        ({group.kind})
+                      <span className="text-xs text-vx-text-2/50 font-sans">
+                        ({group.kind === 'smart' ? 'inteligente' : 'manual'})
                       </span>
                     </div>
                   ))}
                 </div>
               ) : (
-                <p className="text-[#C5C6C7]/50 font-mono text-xs py-1">
+                <p className="text-vx-text-2/50 tabular-nums text-[13px] py-1">
                   Sin grupos asignados actualmente.
                 </p>
               )}
             </div>
-
-            {/* Pie del Modal: Botones de Acción */}
-            <div className="pt-4 border-t border-[#242E3B] flex items-center justify-between">
-              {/* Botón Editar en Users */}
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedAgentId(null);
-                  navigate('/users');
-                }}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#66FCF1] hover:bg-[#52e0d6] text-[#0B0C10] text-xs font-bold transition-all shadow-[0_0_12px_rgba(102,252,241,0.25)] cursor-pointer"
-              >
-                <ExternalLink className="w-4 h-4" />
-                <span>Editar en Users</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setSelectedAgentId(null)}
-                className="px-4 py-2.5 rounded-xl text-xs font-semibold text-[#C5C6C7] hover:text-white bg-[#1F2833] hover:bg-[#253240] border border-[#242E3B] transition-colors"
-              >
-                Cerrar
-              </button>
-            </div>
           </div>
-        </div>
+        </Modal>
       )}
     </div>
   );
